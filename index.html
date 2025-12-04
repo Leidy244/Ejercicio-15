@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Cards - JavaScript</title>
+    <style>
+   
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: #2ecc71;
+            transition: width 0.4s ease;
+        }
+
+        .flashcard-container {
+            padding: 30px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            width: 100%;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #eaeaea;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .answer {
+            font-size: 1.1rem;
+            color: #34495e;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .hint {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 12px;
+            padding: 0 25px 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .prev-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .prev-btn:hover:not(:disabled) {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .toggle-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .toggle-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .next-btn {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .flashcard-container {
+                padding: 20px;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .answer {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Flash Cards</h1>
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="progress-percent">25%</span>
+                    <span id="progress-counter">5 of 20</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard">
+                <div class="question" id="question">
+                    
+                </div>
+                <div class="answer" id="answer">
+
+                </div>
+                <div class="hint" id="hint"></div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="prev-btn" id="prev-btn">Anterior</button>
+            <button class="toggle-btn" id="toggle-btn">Respuesta</button>
+            <button class="next-btn" id="next-btn">Siguiente</button>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // DATOS DE LAS TARJETAS FLASH
+        // =============================================
+        //  contiene todas las preguntas y respuestas
+        const flashcards = [
+            {
+                question: "¿Cuál es la diferencia entre var, let y const?",
+                answer: "En JavaScript, var tiene alcance de función y puede ser redeclarado; let y const tienen alcance de bloque, con let permitiendo reasignación y const evitándola. Sin embargo, los objetos const pueden tener su contenido modificado."
+            },
+            {
+                question: "¿Qué es un closure en JavaScript?",
+                answer: "Un closure es una función que tiene acceso a su propio ámbito, al ámbito de la función externa y al ámbito global, incluso después de que la función externa haya terminado de ejecutarse."
+            },
+            {
+                question: "¿Cuál es la diferencia entre == y ===?",
+                answer: "== realiza coerción de tipos antes de comparar, mientras que === verifica tanto el valor como el tipo sin coerción."
+            },
+            {
+                question: "¿Qué es el hoisting en JavaScript?",
+                answer: "Hoisting es el comportamiento de JavaScript de mover las declaraciones a la parte superior de su ámbito antes de la ejecución del código."
+            },
+            {
+                question: "¿Qué es la palabra clave 'this' en JavaScript?",
+                answer: "La palabra clave 'this' se refiere al objeto que está ejecutando la función actual. Su valor depende de cómo se llama a una función."
+            },
+            {
+                question: "¿Qué son las arrow functions?",
+                answer: "Las arrow functions son una forma concisa de escribir funciones en ES6. No tienen su propio enlace 'this' y no pueden usarse como constructores."
+            },
+            {
+                question: "¿Qué es el event loop en JavaScript?",
+                answer: "El event loop es un mecanismo que permite a JavaScript realizar operaciones no bloqueantes descargando operaciones al sistema cuando es posible."
+            },
+            {
+                question: "¿Qué son las promesas en JavaScript?",
+                answer: "Las promesas son objetos que representan la eventual finalización (o falla) de una operación asíncrona y su valor resultante."
+            }
+        ];
+
+        // =============================================
+        // ELEMENTOS DEL DOM - REFERENCIAS A HTML
+        // =============================================
+        // Estas variables guardan referencias a los elementos HTML para poder manipularlos
+        const questionElement = document.getElementById('question');        // Elemento donde se muestra la pregunta
+        const answerElement = document.getElementById('answer');            // Elemento donde se muestra la respuesta
+        const hintElement = document.getElementById('hint');                // Texto de ayuda/pista
+        const progressPercent = document.getElementById('progress-percent'); // Porcentaje de progreso
+        const progressCounter = document.getElementById('progress-counter'); // Contador (ej: "5 de 20")
+        const progressBar = document.getElementById('progress-bar');        // Barra visual de progreso
+        const prevBtn = document.getElementById('prev-btn');                // Botón "Anterior"
+        const toggleBtn = document.getElementById('toggle-btn');            // Botón "Mostrar/Ocultar Respuesta"
+        const nextBtn = document.getElementById('next-btn');                // Botón "Siguiente"
+        const flashcard = document.getElementById('flashcard');             // Contenedor principal de la tarjeta
+
+        // =============================================
+        // ESTADO DE LA APLICACIÓN
+        // =============================================
+        let currentCardIndex = 0;       // Índice de la tarjeta actual (0 = primera tarjeta)
+        let isAnswerVisible = false;    // Controla si se muestra la pregunta o respuesta
+
+        // =============================================
+        // FUNCIÓN: ACTUALIZAR TARJETA ACTUAL
+        // =============================================
+        function updateCard() {
+            // Obtiene la tarjeta actual del array usando el índice
+            const card = flashcards[currentCardIndex];
+            
+            // Actualiza el contenido de los elementos HTML con los datos de la tarjeta
+            questionElement.textContent = card.question;   // Muestra la pregunta
+            answerElement.textContent = card.answer;       // Prepara la respuesta (aún no visible)
+            
+            // =============================================
+            // RESET: Siempre que cambiamos de tarjeta, mostramos la pregunta
+            // =============================================
+            isAnswerVisible = false;                       // Reinicia el estado a "pregunta visible"
+            answerElement.style.display = 'none';          // Oculta la respuesta
+            questionElement.style.display = 'block';       // Muestra la pregunta
+            hintElement.textContent = 'Haz clic en la tarjeta para ver la respuesta';  // Actualiza texto de ayuda
+            toggleBtn.textContent = 'Mostrar Respuesta';   // Actualiza texto del botón
+            
+            // =============================================
+            // ACTUALIZAR BARRA DE PROGRESO
+            // =============================================
+            // Fórmula: (tarjeta actual / total tarjetas) * 100
+            const progress = ((currentCardIndex + 1) / flashcards.length) * 100;
+            
+            progressPercent.textContent = `${Math.round(progress)}%`;                      // Muestra porcentaje
+            progressCounter.textContent = `${currentCardIndex + 1} de ${flashcards.length}`; // Muestra contador
+            progressBar.style.width = `${progress}%`;                                      // Actualiza ancho visual
+            
+            // =============================================
+            // ACTUALIZAR ESTADO DE BOTONES
+            // =============================================
+            prevBtn.disabled = currentCardIndex === 0;                                     // Deshabilita "Anterior" si es primera tarjeta
+            nextBtn.disabled = currentCardIndex === flashcards.length - 1;                 // Deshabilita "Siguiente" si es última tarjeta
+        }
+
+        // =============================================
+        // FUNCIÓN: ALTERNAR ENTRE PREGUNTA Y RESPUESTA
+        // =============================================
+        function toggleAnswer() {
+            // Cambia el estado: si era true pasa a false, si era false pasa a true
+            isAnswerVisible = !isAnswerVisible;
+            
+            // =============================================
+            // SI DEBEMOS MOSTRAR LA RESPUESTA
+            // =============================================
+            if (isAnswerVisible) {
+                questionElement.style.display = 'none';        // Oculta la pregunta
+                answerElement.style.display = 'block';         // Muestra la respuesta
+                hintElement.textContent = 'Haz clic en la tarjeta para ver la pregunta nuevamente';  // Cambia texto de ayuda
+                toggleBtn.textContent = 'Ocultar Respuesta';   // Cambia texto del botón
+            } 
+            // =============================================
+            // SI DEBEMOS MOSTRAR LA PREGUNTA
+            // =============================================
+            else {
+                questionElement.style.display = 'block';       // Muestra la pregunta
+                answerElement.style.display = 'none';          // Oculta la respuesta
+                hintElement.textContent = 'Haz clic en la tarjeta para ver la respuesta';    // Restaura texto de ayuda
+                toggleBtn.textContent = 'Mostrar Respuesta';   // Restaura texto del botón
+            }
+        }
+
+        // =============================================
+        // EVENT LISTENERS - MANEJADORES DE EVENTOS
+        // =============================================
+
+        // BOTÓN "ANTERIOR": Navega a la tarjeta previa
+        prevBtn.addEventListener('click', () => {
+            // Verifica que no sea la primera tarjeta
+            if (currentCardIndex > 0) {
+                currentCardIndex--;        // Disminuye el índice (va hacia atrás)
+                updateCard();              // Actualiza la interfaz con la nueva tarjeta
+            }
+        });
+
+        // BOTÓN "SIGUIENTE": Navega a la siguiente tarjeta
+        nextBtn.addEventListener('click', () => {
+            // Verifica que no sea la última tarjeta
+            if (currentCardIndex < flashcards.length - 1) {
+                currentCardIndex++;        // Aumenta el índice (va hacia adelante)
+                updateCard();              // Actualiza la interfaz con la nueva tarjeta
+            }
+        });
+
+        // BOTÓN "MOSTRAR/OCULTAR RESPUESTA": Alterna entre pregunta y respuesta
+        toggleBtn.addEventListener('click', toggleAnswer);
+
+        // TARJETA FLASH: Alterna entre pregunta y respuesta al hacer clic en cualquier parte de la tarjeta
+        flashcard.addEventListener('click', toggleAnswer);
+
+        // =============================================
+        // INICIALIZACIÓN DE LA APLICACIÓN
+        // =============================================
+        updateCard();  // Muestra la primera tarjeta al cargar la página
+    </script>
+</body>
+</html>
